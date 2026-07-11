@@ -822,11 +822,11 @@ nav.scroller::-webkit-scrollbar-thumb{background:var(--soft);border-radius:999px
 .nearby b{display:block;font-family:"Josefin Sans",sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
 
 /* ---------- Épingles et popups ---------- */
-.pin{border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;
-  color:#fff;font-family:"Josefin Sans",sans-serif;font-weight:700;font-size:10px}
+.pin{border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;
+  color:#fff;font-family:"Josefin Sans",sans-serif;font-weight:700;font-size:9px}
 .pin.sq{border-radius:4px}
 .pin.dia{border-radius:4px;transform:rotate(45deg)}
-.pin.home{border-radius:4px;background:#161514;border-color:var(--gold);color:var(--gold);font-size:14px}
+.pin.home{border-radius:4px;background:#161514;border-color:var(--gold);color:var(--gold);font-size:12px}
 .pin.home .bi{transform:none}
 /* NE PAS forcer width sur .leaflet-popup-content : Leaflet y met une largeur calculee.
    La largeur est bornee par l'option maxWidth du popup, dans le JS. */
@@ -882,8 +882,8 @@ body.sun .pf{font-size:16px;color:#000;font-weight:500}
 body.sun .iv{font-size:16px}
 body.sun .tag{border:2px solid #000;color:#000;background:#fff;font-size:11px;font-weight:700;padding:3px 7px}
 body.sun .tag.gold{border-color:#000;color:#000;background:#FFD400}
-body.sun .pin{border-width:4px;box-shadow:var(--shadow);font-size:12px}
-body.sun .pin.home{background:#000;border-color:#FFD400;color:#FFD400;font-size:17px}
+body.sun .pin{border-width:2px;box-shadow:0 2px 6px rgba(0,0,0,.55);font-size:11px}
+body.sun .pin.home{background:#000;border-color:#FFD400;color:#FFD400;font-size:13px}
 body.sun .badge{border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.6);font-size:12px}
 body.sun .nearby,body.sun .notice{background:#fff;border:2px solid #000;color:#000}
 body.sun .themebtn{background:#000;color:#fff;border:2px solid #000}
@@ -911,8 +911,9 @@ body.sun .maplock span{border-width:2px}
 
   /* 5 enfants ne tiennent pas sur une rangée : les actions passent dessous */
   .item{grid-template-columns:26px minmax(0,1fr);grid-template-areas:"badge body" ". acts"}
-  .item .acts{justify-content:flex-start;flex-wrap:wrap}
-  .route{flex:0 1 auto;min-width:0;white-space:normal}
+  .item .acts{justify-content:flex-start;flex-wrap:nowrap;width:100%}
+  .route{flex:1 1 auto;min-width:0;white-space:normal;text-align:center;line-height:1.25;padding:6px 8px}
+  .fav,.del{flex:0 0 44px}
 }
 
 /* ---------- iPhone : paysage ---------- */
@@ -988,7 +989,7 @@ body.sun .maplock span{border-width:2px}
 
 <footer>
   <strong>Carte personnelle</strong>
-  Favoris, éléments écartés, mode soleil et fond de carte sont mémorisés sur cet appareil. « Autres lieux d’intérêt » rassemble les détours utiles et curiosités secondaires. « M’y rendre » ouvre Apple Plans sur iPhone et Google Maps ailleurs. Les tuiles déjà consultées restent disponibles hors ligne.
+  Favoris, éléments écartés, mode soleil et fond de carte sont mémorisés sur cet appareil. « Autres lieux d’intérêt » rassemble les détours utiles et curiosités secondaires. « M’y rendre » ouvre Google Maps en mode marche. Les tuiles déjà consultées restent disponibles hors ligne.
 </footer>
 
 <script>/* @preserve
@@ -1394,7 +1395,7 @@ visibleTiles=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{a
 applyMapStyle();
 
 L.circle([HOME.lat,HOME.lng],{radius:1500,color:"#161514",weight:1,opacity:.28,fillColor:"#C9A227",fillOpacity:.05,dashArray:"3 5"}).addTo(map);
-L.marker([HOME.lat,HOME.lng],{icon:L.divIcon({className:"",html:'<div class="pin home" style="width:30px;height:30px"><span class="bi">★</span></div>',iconSize:[30,30],iconAnchor:[15,15]})})
+L.marker([HOME.lat,HOME.lng],{icon:L.divIcon({className:"",html:'<div class="pin home" style="width:26px;height:26px"><span class="bi">★</span></div>',iconSize:[26,26],iconAnchor:[13,13]})})
  .addTo(map).bindPopup("Numa Vienna Terra",popupOpts());
 
 const layer=L.layerGroup().addTo(map);
@@ -1425,15 +1426,12 @@ $("mapunlock").addEventListener("click",lockMap);
 function mkIcon(cat,label){
   const m=categoryMeta[cat]||categoryMeta.voir;
   const cls=m.shape==="sq"?"sq":m.shape==="dia"?"dia":"";
-  const size=document.body.classList.contains("sun")?38:28;
+  const size=document.body.classList.contains("sun")?26:22;
   const inner=label?'<span class="bi">'+esc(label)+'</span>':"";
   return L.divIcon({className:"",html:`<div class="pin ${cls}" style="width:${size}px;height:${size}px;background:${m.color}">${inner}</div>`,iconSize:[size,size],iconAnchor:[size/2,size/2]});
 }
 function directionsUrl(p){
-  const isApple=/iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent);
-  return isApple
-    ? `https://maps.apple.com/?daddr=${p[2]},${p[3]}&q=${encodeURIComponent(p[0])}&dirflg=w`
-    : `https://www.google.com/maps/dir/?api=1&destination=${p[2]},${p[3]}&travelmode=walking`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${p[2]},${p[3]}&destination_place_id=&travelmode=walking`;
 }
 function popupOpts(){
   const w=document.documentElement.clientWidth||360;
@@ -1442,7 +1440,7 @@ function popupOpts(){
 function popupHtml(d,p){
   return `<div class="pop-k">${esc(catLabel(p[1]))} · ${esc(d.name)}</div>
   <div class="pop-n">${esc(p[0])}</div><p class="pop-p">${esc(p[5])}</p>
-  <a class="pop-go" href="${directionsUrl(p)}" target="_blank" rel="noopener">M’y rendre</a>`;
+  <a class="pop-go" href="${directionsUrl(p)}" target="_blank" rel="noopener">Ouvrir dans Google Maps</a>`;
 }
 
 /* ---------- Sélections ---------- */
@@ -1580,7 +1578,7 @@ function renderList(items){
              typeof dist==="number"?`<span class="tag">${dist<1?Math.round(dist*1000)+" m":dist.toFixed(1)+" km"}</span>`:""}</div>
          </div>
          <div class="acts">
-           <a class="route" href="${directionsUrl(p)}" target="_blank" rel="noopener">M’y rendre</a>
+           <a class="route" href="${directionsUrl(p)}" target="_blank" rel="noopener">Ouvrir dans Google Maps</a>
            <button class="fav ${favorites.has(id)?"on":""}" type="button" aria-label="Favori">${favorites.has(id)?"♥":"♡"}</button>
            <button class="del" type="button" aria-label="Écarter">×</button>
          </div>`;
