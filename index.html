@@ -989,7 +989,7 @@ body.sun .maplock span{border-width:2px}
 
 <footer>
   <strong>Carte personnelle</strong>
-  Favoris, éléments écartés, mode soleil et fond de carte sont mémorisés sur cet appareil. « Autres lieux d’intérêt » rassemble les détours utiles et curiosités secondaires. « M’y rendre » ouvre Google Maps en mode marche. Les tuiles déjà consultées restent disponibles hors ligne.
+  Favoris, éléments écartés, mode soleil et fond de carte sont mémorisés sur cet appareil. « Autres lieux d’intérêt » rassemble les détours utiles et curiosités secondaires. « Ouvrir dans Google Maps » affiche le lieu sur la carte Google. Les tuiles déjà consultées restent disponibles hors ligne.
 </footer>
 
 <script>/* @preserve
@@ -1430,8 +1430,12 @@ function mkIcon(cat,label){
   const inner=label?'<span class="bi">'+esc(label)+'</span>':"";
   return L.divIcon({className:"",html:`<div class="pin ${cls}" style="width:${size}px;height:${size}px;background:${m.color}">${inner}</div>`,iconSize:[size,size],iconAnchor:[size/2,size/2]});
 }
-function directionsUrl(p){
-  return `https://www.google.com/maps/dir/?api=1&destination=${p[2]},${p[3]}&destination_place_id=&travelmode=walking`;
+/* Recherche le lieu PAR SON NOM, centree sur ses coordonnees.
+   Google resout alors la vraie fiche de l'etablissement (horaires, photos, avis)
+   au lieu de poser une simple epingle. Les coordonnees servent d'ancrage
+   geographique : aucun risque de tomber sur un homonyme a Montreal. */
+function mapsUrl(p){
+  return `https://www.google.com/maps/search/${encodeURIComponent(p[0])}/@${p[2]},${p[3]},17z`;
 }
 function popupOpts(){
   const w=document.documentElement.clientWidth||360;
@@ -1440,7 +1444,7 @@ function popupOpts(){
 function popupHtml(d,p){
   return `<div class="pop-k">${esc(catLabel(p[1]))} · ${esc(d.name)}</div>
   <div class="pop-n">${esc(p[0])}</div><p class="pop-p">${esc(p[5])}</p>
-  <a class="pop-go" href="${directionsUrl(p)}" target="_blank" rel="noopener">Ouvrir dans Google Maps</a>`;
+  <a class="pop-go" href="${mapsUrl(p)}" target="_blank" rel="noopener">Ouvrir dans Google Maps</a>`;
 }
 
 /* ---------- Sélections ---------- */
@@ -1578,7 +1582,7 @@ function renderList(items){
              typeof dist==="number"?`<span class="tag">${dist<1?Math.round(dist*1000)+" m":dist.toFixed(1)+" km"}</span>`:""}</div>
          </div>
          <div class="acts">
-           <a class="route" href="${directionsUrl(p)}" target="_blank" rel="noopener">Ouvrir dans Google Maps</a>
+           <a class="route" href="${mapsUrl(p)}" target="_blank" rel="noopener">Ouvrir dans Google Maps</a>
            <button class="fav ${favorites.has(id)?"on":""}" type="button" aria-label="Favori">${favorites.has(id)?"♥":"♡"}</button>
            <button class="del" type="button" aria-label="Écarter">×</button>
          </div>`;
